@@ -1,0 +1,82 @@
+generator client {
+  provider      = "prisma-client-js"
+  // native = Windows (local); debian = Ubuntu 24.04 production server
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  login        String    @unique
+  passwordHash String    @map("password_hash")
+  name         String
+  initials     String
+  createdAt    DateTime  @default(now()) @map("created_at")
+  sessions     Session[]
+  expenses     Expense[]
+  budget       Budget?
+  newsArchive  NewsArchive[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Expense {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  amountUsd Float    @map("amount_usd")
+  amountRub Float    @map("amount_rub")
+  amountVnd Float    @map("amount_vnd")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@map("expenses")
+}
+
+model Budget {
+  id        String   @id @default(cuid())
+  userId    String   @unique @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amountUsd Float    @map("amount_usd")
+  amountRub Float    @map("amount_rub")
+  amountVnd Float    @map("amount_vnd")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("budget")
+}
+
+model NewsArchive {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  newsId      String    @map("news_id")
+  /// archived | dismissed
+  kind        String    @default("archived")
+  title       String
+  summary     String    @default("")
+  url         String
+  source      String    @default("")
+  publishedAt DateTime? @map("published_at")
+  archivedAt  DateTime  @default(now()) @map("archived_at")
+
+  @@unique([userId, newsId])
+  @@index([userId, archivedAt])
+  @@index([userId, kind])
+  @@map("news_archive")
+}

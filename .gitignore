@@ -30,8 +30,25 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env / secrets — never commit real credentials
+.env
+.env.*
+!.env.example
+.env.local
+.env.*.local
+
+# sqlite & local data
+/prisma/*.db
+/prisma/*.db-journal
+*.db
+*.db-journal
+/data/*
+!/data/.gitkeep
+
+# local deploy leftovers
+.deploy-staging/
+.deploy-*.tar.gz
+scripts/_ssh-*.js
 
 # vercel
 .vercel

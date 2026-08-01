@@ -1,26 +1,196 @@
 @import "tailwindcss";
+@import "@glinui/tokens/theme.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@source "../../node_modules/@glinui/ui/dist";
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --color-background: var(--color-background);
+  --color-foreground: var(--color-foreground);
+  --color-neon: #d946ef;
+  --color-neon-soft: #e879f9;
+  --color-panel: #12141a;
+  --color-panel-2: #181b22;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --color-background: #07080c;
+  --color-foreground: #f5f0ff;
+  --color-accent: #d946ef;
+  --color-accent-foreground: #ffffff;
+  --glass-base-rgb: 18 16 28;
+  --duration-fast: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+  background-color: #07080c;
+  background-image:
+    radial-gradient(
+      700px 380px at 15% -5%,
+      rgba(217, 70, 239, 0.16),
+      transparent 60%
+    ),
+    radial-gradient(
+      560px 340px at 90% 5%,
+      rgba(124, 58, 237, 0.12),
+      transparent 55%
+    );
+  background-attachment: fixed;
+  color: var(--color-foreground);
+  letter-spacing: -0.02em;
+}
+
+button,
+input,
+textarea,
+label,
+h1,
+h2,
+h3,
+p,
+span,
+th,
+td {
+  letter-spacing: inherit;
+}
+
+.neon-btn,
+.ghost-btn,
+.pill-tab {
+  letter-spacing: -0.01em;
+}
+
+@keyframes aurora-shift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(8%, -6%) scale(1.08);
+  }
+  66% {
+    transform: translate(-6%, 8%) scale(0.96);
+  }
+}
+
+.animate-aurora-shift {
+  animation: aurora-shift var(--aurora-duration, 12s) ease-in-out infinite;
+}
+
+.duration-fast {
+  transition-duration: var(--duration-fast);
+}
+
+.ease-standard {
+  transition-timing-function: var(--ease-standard);
+}
+
+.glass-panel {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top-color: rgba(255, 255, 255, 0.16);
+  background:
+    linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.06),
+      rgba(255, 255, 255, 0.02)
+    ),
+    rgba(16, 18, 24, 0.88);
+  box-shadow:
+    0 24px 48px -30px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+
+.glass-row {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    background 200ms ease;
+}
+
+.glass-row:focus-within {
+  border-color: rgba(217, 70, 239, 0.65);
+  background: rgba(217, 70, 239, 0.08);
+  box-shadow:
+    0 0 0 1px rgba(217, 70, 239, 0.28),
+    0 0 32px -8px rgba(217, 70, 239, 0.75);
+}
+
+.neon-btn {
+  border: 1px solid rgba(232, 121, 249, 0.7);
+  background: linear-gradient(135deg, #e879f9 0%, #d946ef 40%, #a21caf 100%);
+  color: #fff;
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.12) inset,
+    0 0 24px rgba(217, 70, 239, 0.45),
+    0 12px 28px -14px rgba(217, 70, 239, 0.95);
+  transition:
+    filter 200ms ease,
+    box-shadow 200ms ease,
+    border-color 200ms ease,
+    opacity 200ms ease;
+}
+
+.neon-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.16) inset,
+    0 0 32px rgba(232, 121, 249, 0.55),
+    0 14px 30px -12px rgba(217, 70, 239, 1);
+}
+
+.neon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.ghost-btn {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(245, 240, 255, 0.9);
+  transition:
+    border-color 200ms ease,
+    background 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.ghost-btn:hover {
+  border-color: rgba(217, 70, 239, 0.35);
+  background: rgba(217, 70, 239, 0.1);
+  color: #f5d0fe;
+}
+
+.pill-tab {
+  border: 1px solid transparent;
+  color: rgba(245, 240, 255, 0.55);
+  transition:
+    border-color 200ms ease,
+    background 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.pill-tab:hover:not([data-state="active"]) {
+  border-color: rgba(217, 70, 239, 0.25);
+  background: rgba(217, 70, 239, 0.08);
+  color: rgba(245, 240, 255, 0.85);
+}
+
+.pill-tab[data-state="active"] {
+  border-color: rgba(232, 121, 249, 0.55);
+  background: linear-gradient(135deg, #e879f9 0%, #d946ef 45%, #9333ea 100%);
+  color: white;
+  box-shadow:
+    0 0 20px rgba(217, 70, 239, 0.45),
+    0 10px 24px -12px rgba(217, 70, 239, 0.95);
 }

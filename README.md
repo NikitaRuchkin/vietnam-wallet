@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vietnam Wallet
 
-## Getting Started
+Next.js-приложение для поездки во Вьетнам: конвертер RUB / USD / VND, бюджет, траты и новости.
 
-First, run the development server:
+## Стек
+
+- Next.js App Router
+- SQLite + Prisma (файл БД, Docker не обязателен)
+- Liquid Glass UI
+- Курсы ЦБ РФ (публичный API), кэш fetch раз в час
+
+## Секреты и переменные окружения
+
+В репозитории **нет** API-ключей и паролей. Внешние источники (ЦБ РФ, RSS, перевод) — публичные, без токенов.
+
+Чувствительное хранится только локально / на сервере и **не коммитится**:
+
+| Что                | Где                                             |
+| ------------------ | ----------------------------------------------- |
+| `.env`             | gitignored — см. `.env.example`                 |
+| SQLite БД (`*.db`) | gitignored — логины/хеши паролей, сессии, траты |
+| `/data/*.json`     | gitignored — локальные данные                   |
+
+### Локально
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env
+# при необходимости поправь PORT / DATABASE_URL
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Минимальный набор:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```env
+PORT=3000
+DATABASE_URL="file:./dev.db"
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Production (VPS)
 
-## Learn More
+Файл на сервере (не в git), например `/opt/vietnam-wallet/app/.env` и/или переменные в systemd:
 
-To learn more about Next.js, take a look at the following resources:
+```env
+NODE_ENV=production
+PORT=3000
+HOSTNAME=127.0.0.1
+DATABASE_URL="file:/opt/vietnam-wallet/data/vietnam-wallet.db"
+NEXT_TELEMETRY_DISABLED=1
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+БД и `.env` остаются только на сервере. Пароли пользователей — bcrypt-хеши в SQLite, не в коде.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Если позже появятся внешние API-ключи — добавляй только в `.env` / systemd `Environment=` и в `.env.example` как пустой комментарий-плейсхолдер.
 
-## Deploy on Vercel
+## Локальный запуск
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm install
+cp .env.example .env
+npx prisma migrate deploy
+npm run dev
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Или на порту 3077:
+
+```bash
+npm run dev -- -p 3077
+```
+
+БД создаётся в `prisma/dev.db` (или путь из `DATABASE_URL`).
+
+| Команда              | Описание               |
+| -------------------- | ---------------------- |
+| `npm run db:migrate` | dev-миграция           |
+| `npm run db:deploy`  | применить миграции     |
+| `npm run db:studio`  | Prisma Studio          |
+| `npm run docker:up`  | полный деплой в Docker |
+
+## Docker
+
+```bash
+docker compose up --build -d
+```
+
+SQLite-файл хранится в volume `wallet-data` → `/app/data/vietnam-wallet.db`.
+
+## Табы
+
+1. **Конвертер** — VND → RUB → USD, debounce 500 мс
+2. **Траты** — бюджет (RUB → USD → VND), фильтры
+3. **Обзор** — курсы и сводка
+4. **Новости** — RSS + важные события
