@@ -83,6 +83,27 @@ docker compose up --build -d
 
 SQLite-файл хранится в volume `wallet-data` → `/app/data/vietnam-wallet.db`.
 
+## CI/CD (GitHub Actions → VPS)
+
+При каждом push в `main` (и вручную через **Actions → Deploy → Run workflow**) GitHub:
+
+1. Собирает Next.js `standalone` на runner (не на VPS — там мало RAM)
+2. Заливает архив по SSH
+3. Обновляет `/opt/vietnam-wallet`, гоняет `prisma migrate deploy`, перезапускает `vietnam-wallet`
+4. **Не трогает** `x-ui` / Caddy
+
+### Secrets репозитория
+
+Settings → Secrets and variables → Actions:
+
+| Secret           | Значение                                            |
+| ---------------- | --------------------------------------------------- |
+| `DEPLOY_HOST`    | IP сервера (например `95.81.120.180`)               |
+| `DEPLOY_USER`    | `root`                                              |
+| `DEPLOY_SSH_KEY` | приватный deploy-ключ (весь PEM, включая BEGIN/END) |
+
+Публичный ключ должен быть в `~/.ssh/authorized_keys` на сервере. Пароль root в Actions **не кладём**.
+
 ## Табы
 
 1. **Конвертер** — VND → RUB → USD, debounce 500 мс

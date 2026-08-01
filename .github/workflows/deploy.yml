@@ -1,0 +1,67 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build standalone
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          # Build-time Prisma placeholder (real DB lives on the server)
+          DATABASE_URL: "file:./ci-build.db"
+        run: npm run build
+
+      - name: Package artifact
+        run: bash scripts/ci-package.sh
+
+      - name: Upload artifact to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          port: "22"
+          source: deploy-artifact.tar.gz
+          target: /tmp
+          overwrite: true
+
+      - name: Install on server & restart app
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          port: "22"
+          script_stop: true
+          script: |
+            set -euo pipefail
+            mv -f /tmp/deploy-artifact.tar.gz /tmp/vietnam-wallet-deploy.tar.gz
+            tar -tzf /tmp/vietnam-wallet-deploy.tar.gz >/dev/null
+            tar -xzf /tmp/vietnam-wallet-deploy.tar.gz -C /tmp remote-install.sh
+            chmod +x /tmp/remote-install.sh
+            bash /tmp/remote-install.sh
+            rm -f /tmp/remote-install.sh
+            echo "x-ui: $(systemctl is-active x-ui)"
+            echo "wallet: $(systemctl is-active vietnam-wallet)"
