@@ -57,9 +57,13 @@ jobs:
           script_stop: true
           script: |
             set -euo pipefail
-            mv -f /tmp/deploy-artifact.tar.gz /tmp/vietnam-wallet-deploy.tar.gz
+            if [ -f /tmp/deploy-artifact.tar.gz ]; then
+              mv -f /tmp/deploy-artifact.tar.gz /tmp/vietnam-wallet-deploy.tar.gz
+            fi
+            test -f /tmp/vietnam-wallet-deploy.tar.gz
             tar -tzf /tmp/vietnam-wallet-deploy.tar.gz >/dev/null
-            tar -xzf /tmp/vietnam-wallet-deploy.tar.gz -C /tmp remote-install.sh
+            # archive members are prefixed with ./
+            tar -xzf /tmp/vietnam-wallet-deploy.tar.gz -C /tmp ./remote-install.sh
             chmod +x /tmp/remote-install.sh
             bash /tmp/remote-install.sh
             rm -f /tmp/remote-install.sh
